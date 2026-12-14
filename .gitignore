@@ -1,0 +1,27 @@
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Raw APK / XAPK / APKS files (never commit binaries)
+apks/*
+!apks/.gitkeep
+
+# Extracted APK contents (generated locally, matches apks/<name>)
+extracted/*
+!extracted/.gitkeep
+
+# Portable tools & engine-specific binaries (keep folder docs/structure only)
+tools/*
+!tools/README.md
+!tools/engines/
+tools/engines/*
+!tools/engines/.gitkeep
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
