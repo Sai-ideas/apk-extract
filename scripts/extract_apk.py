@@ -349,7 +349,14 @@ def main() -> int:
         if args.force and jadx_dir.exists():
             shutil.rmtree(jadx_dir)
         jadx_bat = TOOLS_DIR / "jadx" / "bin" / "jadx.bat"
-        run_cmd([str(jadx_bat), "-d", str(jadx_dir), str(base_apk)], env)
+        cmd = [str(jadx_bat), "-d", str(jadx_dir), str(base_apk)]
+        print(f"[RUN] {' '.join(cmd)}")
+        res = subprocess.run(cmd, env=env)
+        # JADX returns exit code 3 when decompilation completes with minor per-class errors
+        if res.returncode not in (0, 3):
+            raise subprocess.CalledProcessError(res.returncode, cmd)
+        if res.returncode == 3:
+            print("[WARN] JADX finished with partial class errors (exit code 3); output is usable.")
 
     print(f"\nDone! Extracted: {out_dir}")
     print(f"Research docs target: {GAMES_DIR / slug}")
