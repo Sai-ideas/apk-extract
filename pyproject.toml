@@ -2,4 +2,7 @@
 name = "apk-extract"
 version = "0.1.0"
 requires-python = ">=3.15"
-dependencies = []
+dependencies = [
+    "capstone>=5.0.9",
+    "pyelftools>=0.33",
+]

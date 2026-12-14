@@ -13,17 +13,19 @@
 ## 檔案導覽
 
 - [apk-inventory.md](apk-inventory.md) — Stage 0 封包結構、原生引擎符號與資料格式盤點
-- `mechanics.md` — *(尚未建立，待 Stage 1 確認研究範圍後開始)*
+- [mechanics.md](mechanics.md) — Stage 2 全五章遊戲機制分析（核心生存、地圖生成、戰鬥與 AI、製作經濟、職業圖騰與存檔）
 
 ---
 
 ## 跨對話研究進度
 
 - [x] **Stage 0**：XAPK 解包、SHA-256 紀錄、引擎與模組盤點（`apk-inventory.md`）
-- [ ] **Stage 1**：與使用者確認優先研究的系統模組（與 `vibe-game-research` 需求對齊）
-- [ ] **Stage 2**：逐系統靜態分析並建立 `mechanics.md`（與必要之 `probes/`、`evidence/`）
-- [ ] **Stage 3**：邊界檢查、更新總索引並推送至 GitHub
+- [x] **Stage 1**：確認研究範圍（路線 B：依序完成第 1–5 章上層玩法與資料表分析）
+- [x] **Stage 2**：完成 1–5 章靜態分析並撰寫 `mechanics.md`
+- [x] **Stage 3**：邊界檢查、更新總索引並推送至 GitHub
 
 ### 下一步交接
-- 已確認核心底層模組（`brogue` 地城生成、`grid` 格狀地圖／視野、`astar` / `astar2` 尋路）位於 `libgame.so`（ARM64 ELF，含 4,398 個 C++ 符號），其餘上層遊戲邏輯與設定表推測位於 `assets/bpk.png` 封包內。
-- 等待 Stage 1 確認要先從哪個系統切入（例如：先分析 `libgame.so` 內的 `brogue` / `grid` / `astar` 演算法，或進一步檢視封包／Java 介面層）。
+- `mechanics.md` 已完成全部 5 大系統的核心機制與公式靜態確認，可直接作為 `vibe-game-research`（`roguelike` / `survival` 類型研究）的上游參考資料。
+- 後續若需延伸，可選擇：
+  1. 撰寫 `probes/` 腳本輸出 `/E`、`/N`、`/H` 難度差異或 `content-catalogue.md`；
+  2. 走路線 A 深挖 `libgame.so` 內的 C++ `brogue` / `grid` / `astar` 原生演算法細節。

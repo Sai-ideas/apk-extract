@@ -54,14 +54,28 @@
 ## 資源與資料格式
 
 - `assets/bpk.png`（`150,703,728` bytes，約 150.7 MB）：
-  - **非標準 PNG**：檔案前 32 bytes 為 `00 00 00 00 5c 04 00 00 5b b6 00 29 9d 86 17 4c 2c b7 06 08 12 ee 77 1a 2c b7 06 08 12 ee 77 1a`（可見重複 8-byte 區塊，為自訂／編碼封包，以 `.png` 副檔名避免 Android aapt 二次壓縮）。
-  - 推測存放上層 Lua 腳本、遊戲數值設定表、本地化文字與圖音資源（尚待 Stage 2 進一步確認）。
-- `raw/` 中未發現明文 `.sqlite` / `.db` 檔案。
+  - **靜態確認**由 `libgame.so` 中的 `TinyFileSystem::Load`（`0x002404b0`）、`TinyFileSystem::decode`（`0x0023cc04`）與 `TinyFileSystem::Decompress`（`0x0023e52c`）讀取。
+  - 封包格式為 8-byte 檔頭（`version=0`, `count=1116`）接續 1,116 筆 `[96-byte 編碼 Entry Header + zlib 壓縮或原始 Payload]`。
+  - 內部檔案類型分布（共 **1,116** 檔）：
+    - `.json`（274，粒子與骨骼資料）、`.lua`（**271，明文 Lua 原始碼**）、`.wav`（231）、`.png`（157）、`.atlas`（132）、`.mp3`（23）、`.plist`（19）、`.fnt`（6）、`app.bla`（1）、`.otc`（1）、`.xml`（1）。
+- `raw/` 中未發現明文 `.sqlite` / `.db` 檔案；所有遊戲數值與設定表均以 Lua table 存放於 `media/script/data/`。
+
+---
+
+## 上層 Lua 腳本架構總覽（271 支）
+
+| 目錄 | 檔案數 | 職責 | 關鍵代表檔案 |
+| :--- | ---: | :--- | :--- |
+| `media/script/` | 18 | 核心模擬、世界迴圈、地圖生成、物品工具與存檔 | `World.lua`、`GameData.lua`、`MapGenerator.lua`、`TileGround.lua`、`item_util.lua`、`buff.lua`、`userDB.lua` |
+| `media/script/actor/` | 89 | 角色、怪物、建築、陷阱、門與地城設施 | `Player.lua`、`MyPlayer.lua`、`NPC.lua`、`Object.lua`、`Building.lua`、`Trap.lua`、`DropItem.lua`、`Merchant.lua` |
+| `media/script/data/` | 44 | 遊戲靜態設定表與平衡常數 | `consttable.lua`、`monstertable.lua`、`itemtable.lua`、`recipetable.lua`、`cooktable.lua`、`maptable.lua`、`roomtable.lua`、`spawntable.lua`、`fsmtable.lua`、`bufftable.lua`、`skilltable.lua`、`spelltable.lua`、`jobtable.lua`、`totemtable.lua`、`optiontable.lua`、`evaltable.lua`、`drop1table.lua` / `drop2table.lua` |
+| `media/script/wnd/` | 56 | UI 彈窗、製作／烹飪／修理介面、抽卡／圖騰／結局 | `Inventory.lua`、`BuildItemPopup.lua`、`CookPopup.lua`、`RepairPopup.lua`、`MerchantPopup.lua`、`TotemPopup.lua`、`GachaPopup.lua`、`WorldMap.lua`、`Ending.lua` |
+| `media/script/util/` | 50 | UI 元件、序列化、計時器與工具函式 | `sqdata.lua`、`tfs.lua`、`DataDumper.lua` |
+| `media/script/common/` | 12 | LuaSocket / HTTP / MD5 網路層 | `http.lua`、`asynchttp.lua` |
 
 ---
 
 ## 建議補充工具（`tools/engines/`）
 
-因本遊戲為 **ARM64 原生 C++ (`libgame.so`) + Lua**（非 Unity / Unreal），不需要安裝 Unity 工具；若 Stage 2 需深入分析 `libgame.so` 的 `brogue` / `grid` / `astar` 演算法，可按需加入：
-- [ ] **Python `pyelftools` + `capstone`**（透過 `uv add pyelftools capstone` 安裝於 `.venv`，比照 `Darkness-Survival` 的靜態探針模式）
-- [ ] **Ghidra**（可選，若需對 `libgame.so` 做完整 C++ 反編譯與交叉引用分析，可安裝至 `tools/engines/ghidra/`）
+- 已於專案 `.venv` 安裝 `pyelftools 0.33` 與 `capstone 5.0.9`（用於 ELF 符號與反組譯查核）。
+- 因遊戲邏輯與資料表幾乎全部以明文 Lua 存在於封包內，**不需要額外安裝大型引擎工具（Unity/Ghidra）**即可進行大部分遊戲機制研究；僅在後續需要深挖 C++ `brogue` / `grid` / `astar` 細部演算法時再評估是否需要。
