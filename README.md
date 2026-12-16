@@ -12,7 +12,7 @@
 
 | Slug | 遊戲名稱 | 類型（Genre） | 版本 | 引擎 | 狀態 | 主文件 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `the-wild-darkness` | The Wild Darkness | `roguelike`, `survival` | `1.4.31` | Cocos2d-x + Lua | Stage 2 完成 | [README](games/the-wild-darkness/README.md) · [盤點](games/the-wild-darkness/apk-inventory.md) · [機制](games/the-wild-darkness/mechanics.md) |
+| `the-wild-darkness` | The Wild Darkness | `roguelike`, `survival` | `1.4.31` | Cocos2d-x + Lua | 研究完成 | [README](games/the-wild-darkness/README.md) · [機制](games/the-wild-darkness/mechanics.md) · [目錄](games/the-wild-darkness/content-catalogue.md) · [難度](games/the-wild-darkness/difficulty-modes.md) · [原生演算法](games/the-wild-darkness/native-algorithms.md) |
 
 ---
 

@@ -4,7 +4,7 @@
 
 - **樣本 SHA-256**：`4c9d0ae74dac44c856aea7e147b1cd74677d8904392bda21f9553a97732640ce`（Base APK：`c749c9d6cf293dffbfb146c1e07cfd857a5b028385f584abb93bc6abead2d068`）
 - **分析方法**：靜態確認（詳見 [方法論](../../docs/methodology.md)）
-- **相關文件**：[遊戲總覽](README.md) · [封包盤點](apk-inventory.md)
+- **相關文件**：[遊戲總覽](README.md) · [封包盤點](apk-inventory.md) · [內容與效果目錄](content-catalogue.md) · [難度模式差異](difficulty-modes.md) · [原生 C++ 演算法](native-algorithms.md)
 
 | 想查的內容 | 位置 |
 | :--- | :--- |
@@ -153,6 +153,8 @@ flowchart TD
 > end
 > ```
 
+> **原生演算法詳解**：`brogue` 33 項 Lua 綁定、9 種房間形狀生成器（含 `designMazeDFS`、`designMazePrim`）、湖泊連通性保護與 `astar` / `astar2` / `grid` ELF 位址分析，見 [native-algorithms.md](native-algorithms.md)。
+
 ---
 
 ## 3. 戰鬥、AI、技能與魔法
@@ -208,6 +210,8 @@ flowchart LR
 > b = b * self:ev("블록회피보정")
 > ```
 
+> **詳細目錄**：24 種主動技能、21 種（7 元素系）可學習魔法的能量／射程／作用，以及 Buff/Debuff 詳情，見 [content-catalogue.md §1–§2](content-catalogue.md#1-主動技能24-種)。
+
 ---
 
 ## 4. 製作、烹飪、建築與經濟
@@ -244,6 +248,8 @@ flowchart LR
 > ["장비 아이템 교환 가치"] = "(10+티어*5)*(등급 보너스)+교환 가치",
 > ["장비 아이템 등급 보너스"] = {["노말"]=1, ["레어"]=1.5, ["아티팩트"]=3},
 > ```
+
+> **詳細目錄**：186 種裝備詞條正／中／負向分類作用、861 道具、19 藥水、47 卷軸與 84 料理分類，見 [content-catalogue.md §3–§4](content-catalogue.md#3-裝備詞條效果186-種)。
 
 ---
 
@@ -291,16 +297,20 @@ flowchart LR
 - **伺服器端權威操作（`media/script/http.lua`）**：
   - 以下項目均透過 `TryConnect()` 呼叫遠端 HTTP API 驗證並寫回帳號資訊：遺跡開箱抽卡（`sendOpenBox`）、星鑽購買與內購憑證（`sendBuyGold`）、復活扣款（`sendRebirth`）、轉生（`sendReborn`）、圖騰升級／解鎖槽位（`sendTotemUpgrade` / `sendSlotOpen`）、職業解鎖與經驗（`sendJobOpen` / `sendJobExp`）、商人星鑽購買／補貨（`sendMerchantBuy` / `sendMerchantRefill`）、雲端存檔同步（`sendGameData` / `sendSlotDataAsync`）。
 
+> **詳細目錄與難度對照**：17 職業初始五維與天賦、63 圖騰完整效果見 [content-catalogue.md §5–§6](content-catalogue.md#5-職業數值與技能對照17-種)；`/E`・`/N`・`/H` 完整數值與規則差異見 [difficulty-modes.md](difficulty-modes.md)。
+
 ---
 
 ## 證據缺口與重現
 
-| 尚未完整還原 | 下一個有判別力的證據 |
+| 尚未完整還原 | 狀態與說明 |
 | :--- | :--- |
-| 遺跡開箱（`sendOpenBox`）實際掉率與保底演算法 | 屬於遠端伺服器邏輯（`http.lua:123`），客戶端僅能確認請求參數與 UI 顯示，無法由 APK 靜態驗證。 |
-| 困難（`/H`）與簡單（`/E`）模式逐項完整數值差異表 | 可撰寫輕量 `probes/` 腳本掃描 `consttable.lua` / `evaltable.lua` / `monstertable.lua` 的 `/E`、`/H` 覆寫鍵輸出 `evidence/difficulty-diff.json`。 |
-| C++ 原生 `brogue` 房間拼接與 `astar` 細部實作 | 需對 `libgame.so` 中的 `luaopen_brogue` / `luaopen_astar` 相關函式進行反組譯分析（屬路線 A 延伸）。 |
-| 各區域完整怪物、裝備與配方逐項目錄 | 可按 `vibe-game-research` 需求另建 `content-catalogue.md` 摘要代表性清單。 |
+| 遺跡開箱（`sendOpenBox`）實際掉率與保底演算法 | **無法由客戶端確認**（遠端伺服器邏輯，`http.lua:123`）；依研究範圍不另行處理。 |
+
+> **已於本輪補齊的原缺口項目**：
+> - `/E`・`/N`・`/H` 難度差異表 → [difficulty-modes.md](difficulty-modes.md) ＋ [evidence/difficulty-diff.json](evidence/difficulty-diff.json)
+> - C++ 原生 `brogue` / `astar` / `astar2` / `grid` 演算法 → [native-algorithms.md](native-algorithms.md)
+> - 技能／魔法／詞條／道具／職業／圖騰／各區域怪物目錄 → [content-catalogue.md](content-catalogue.md) ＋ [evidence/catalogue-summary.json](evidence/catalogue-summary.json)
 
 ### 重現方式
 
@@ -309,6 +319,10 @@ flowchart LR
 ```powershell
 # 1. 解包 XAPK（含 Base APK、config.arm64_v8a.apk 與 summary.json 雜湊驗證）
 uv run scripts/extract_apk.py the-wild-darkness
+
+# 2. 重現難度差異與內容目錄結構化證據 JSON
+uv run games/the-wild-darkness/probes/difficulty_diff_probe.py
+uv run games/the-wild-darkness/probes/catalogue_probe.py
 ```
 
-以上所有章節的函式與常數皆可依本文件標註的 `media/script/...` 路徑與行號直接核對。
+以上所有章節的函式與常數皆可依本文件標註的 `media/script/...` 路徑與 `libgame.so` ELF 位址直接核對。
